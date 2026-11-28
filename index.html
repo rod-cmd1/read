@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أقرأ لأرتقي — رحلة القراءة التفاعلية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0e2438;
+      --navy-deep: #091826;
+      --teal: #17545c;
+      --teal-light: #22727c;
+      --gold: #e6b85c;
+      --gold-soft: #f3d796;
+      --paper: #f7f3e8;
+      --paper-dark: #ebe3d0;
+      --ink: #1a2a3a;
+      --muted: #5a6c7d;
+      --success: #248a5b;
+      --error: #c04545;
+      --shadow: 0 18px 40px rgba(7, 18, 29, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #1b5c63 0%, var(--navy) 55%, var(--navy-deep) 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.8s ease;
+    }
+
+    /* تغيّر أجواء الخلفية حسب المحطة */
+    body.theme-station-1 {
+      background: radial-gradient(circle at top right, #1b5c63 0%, #0e2438 55%, #091826 100%);
+    }
+
+    body.theme-station-2 {
+      background: radial-gradient(circle at top left, #264875 0%, #102542 55%, #081324 100%);
+    }
+
+    body.theme-station-3 {
+      background: radial-gradient(circle at top right, #1d6368 0%, #133647 55%, #091c26 100%);
+    }
+
+    body.theme-station-4 {
+      background: radial-gradient(circle at top center, #1e5e4e 0%, #113538 55%, #081c20 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 12% 18%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+        radial-gradient(2px 2px at 28% 72%, rgba(230, 184, 92, 0.55) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 78% 24%, rgba(255, 255, 255, 0.4) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 86% 64%, rgba(230, 184, 92, 0.45) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 52% 14%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .paper-strip {
+      background: var(--paper);
+      color: var(--ink);
+      padding: 6px 18px;
+      border-radius: 6px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+      display: inline-block;
+      font-weight: 800;
+      position: relative;
+    }
+
+    .paper-strip.gold {
+      background: var(--gold);
+      color: var(--navy-deep);
+    }
+
+    /* شاشة الترحيب */
+    #screen-welcome {
+      text-align: center;
+      padding: 40px 20px;
+      animation: fadeUp 0.7s ease;
+    }
+
+    .badge-initiative {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(230, 184, 92, 0.45);
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      color: var(--gold-soft);
+      margin-bottom: 22px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 14px;
+      text-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-title span {
+      color: var(--gold);
+    }
+
+    .hero-sub {
+      max-width: 620px;
+      margin: 0 auto 34px;
+      font-size: 1.12rem;
+      color: #d7e4ec;
+      line-height: 1.8;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold) 0%, #d89f36 100%);
+      color: var(--navy-deep);
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.18rem;
+      font-weight: 900;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(230, 184, 92, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(230, 184, 92, 0.5);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 11px 22px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* شاشة خريطة الرحلة */
+    #screen-map {
+      animation: fadeUp 0.6s ease;
+    }
+
+    .audio-guide-box {
+      background: rgba(9, 24, 38, 0.78);
+      border: 1px solid rgba(230, 184, 92, 0.45);
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .audio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .audio-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 1.05rem;
+    }
+
+    .wave-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 18px;
+    }
+
+    .wave-bars span {
+      width: 4px;
+      background: var(--gold);
+      border-radius: 2px;
+      animation: wave 0.9s infinite ease-in-out;
+    }
+
+    .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.45s; }
+
+    .wave-bars.paused span {
+      animation: none;
+      height: 5px !important;
+    }
+
+    @keyframes wave {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), #ffe09e);
+      transition: width 0.2s linear;
+    }
+
+    .audio-caption {
+      color: #e4eef5;
+      font-size: 0.98rem;
+      line-height: 1.75;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .map-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 500px) {
+      .map-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .map-node {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 22px 16px;
+      text-align: center;
+      position: relative;
+      transition: all 0.35s ease;
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .map-node.unlocked {
+      opacity: 1;
+      background: linear-gradient(160deg, rgba(23, 84, 92, 0.95), rgba(14, 36, 56, 0.98));
+      border-color: var(--gold);
+      cursor: pointer;
+      box-shadow: 0 0 0 0 rgba(230, 184, 92, 0.65);
+      animation: pulseGold 1.8s infinite;
+    }
+
+    .map-node.unlocked:hover {
+      transform: translateY(-5px);
+    }
+
+    @keyframes pulseGold {
+      0% { box-shadow: 0 0 0 0 rgba(230, 184, 92, 0.65); }
+      70% { box-shadow: 0 0 0 14px rgba(230, 184, 92, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(230, 184, 92, 0); }
+    }
+
+    .node-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(230, 184, 92, 0.16);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+    }
+
+    .node-num {
+      font-size: 0.85rem;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .node-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .node-desc {
+      font-size: 0.88rem;
+      color: #cfdce6;
+      line-height: 1.6;
+    }
+
+    .node-badge {
+      margin-top: 14px;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.3);
+      color: #cbd5e1;
+    }
+
+    .map-node.unlocked .node-badge {
+      background: var(--gold);
+      color: var(--navy-deep);
+    }
+
+    /* شاشة الانتقال بين المحطات */
+    #screen-transition {
+      text-align: center;
+      animation: zoomReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .transition-card {
+      background: rgba(9, 24, 38, 0.84);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 40px 28px;
+      max-width: 640px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .transition-icon {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #f3d796);
+      color: var(--navy-deep);
+      font-size: 2.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px rgba(230, 184, 92, 0.55);
+      animation: floatIcon 2.4s ease-in-out infinite;
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes zoomReveal {
+      from { opacity: 0; transform: scale(0.92) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* شاشة المحطات التطبيقية المتصلة */
+    #screen-station {
+      animation: stationSlide 0.55s ease;
+    }
+
+    @keyframes stationSlide {
+      from { opacity: 0; transform: translateX(-24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .journey-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(9, 24, 38, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 22px;
+      gap: 8px;
+    }
+
+    .step-pill {
+      flex: 1;
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #8ea3b5;
+      background: rgba(255, 255, 255, 0.04);
+      transition: all 0.3s ease;
+    }
+
+    .step-pill.active {
+      background: var(--gold);
+      color: var(--navy-deep);
+      box-shadow: 0 4px 12px rgba(230, 184, 92, 0.35);
+    }
+
+    .step-pill.done {
+      background: rgba(36, 138, 91, 0.28);
+      color: #7ee2b4;
+      border: 1px solid rgba(36, 138, 91, 0.5);
+    }
+
+    .station-card {
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .station-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 2px dashed #d3c8b2;
+      margin-bottom: 20px;
+    }
+
+    .station-tag {
+      background: var(--gold);
+      color: var(--navy-deep);
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .station-name {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--navy);
+      margin-top: 4px;
+    }
+
+    .station-slogan {
+      color: var(--teal);
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: #efe9d8;
+      padding: 10px 16px;
+      border-radius: 12px;
+    }
+
+    .q-counter {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 0.95rem;
+    }
+
+    .q-skill-badge {
+      background: var(--navy);
+      color: var(--gold);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .q-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .q-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbbda2;
+      transition: all 0.25s ease;
+    }
+
+    .q-dot.active {
+      background: var(--navy);
+      transform: scale(1.25);
+    }
+
+    .q-dot.done {
+      background: var(--success);
+    }
+
+    /* صندوق النص والقراءة */
+    .reading-box {
+      background: #fff;
+      border-right: 5px solid var(--teal);
+      padding: 18px 20px;
+      border-radius: 12px;
+      font-size: 1.12rem;
+      line-height: 1.95;
+      color: var(--navy-deep);
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 650px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-card {
+      background: #fff;
+      border: 2px solid #dfd6c1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      line-height: 1.85;
+      color: var(--navy-deep);
+    }
+
+    .compare-card strong {
+      display: block;
+      color: var(--teal);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .task-box {
+      background: #fffdf8;
+      border: 1px solid #dfd6c1;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .task-title {
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 12px;
+      font-size: 1.08rem;
+      line-height: 1.65;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .opt-btn {
+      background: #f3ede0;
+      border: 2px solid #d5cab4;
+      color: var(--ink);
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: right;
+      line-height: 1.55;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: #e7f1f2;
+    }
+
+    .opt-btn.correct {
+      background: #dcf5e8;
+      border-color: var(--success);
+      color: #135737;
+    }
+
+    .opt-btn.wrong {
+      background: #fbe3e3;
+      border-color: var(--error);
+      color: #8c2323;
+    }
+
+    /* صندوق التعليل بعد الإجابة */
+    .explanation-box {
+      margin-top: 16px;
+      padding: 15px 18px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      line-height: 1.75;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .explanation-box.is-correct {
+      background: #e3f7ed;
+      border-right: 5px solid var(--success);
+      color: #124d31;
+    }
+
+    .explanation-box.is-wrong {
+      background: #fdf0ed;
+      border-right: 5px solid var(--error);
+      color: #7d241d;
+    }
+
+    .explanation-box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.02rem;
+    }
+
+    .next-action-bar {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* مؤقت الطلاقة */
+    .timer-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #eef6f7;
+      border: 2px dashed var(--teal);
+      padding: 16px 20px;
+      border-radius: 14px;
+    }
+
+    .timer-badge {
+      background: var(--navy);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 1.35rem;
+      padding: 8px 20px;
+      border-radius: 12px;
+      min-width: 115px;
+      text-align: center;
+    }
+
+    /* مصباح المحطة 2 */
+    .lamp-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--navy);
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .lamp-bulb {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #273e54;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      transition: all 0.4s ease;
+      flex-shrink: 0;
+    }
+
+    .lamp-bulb.lit {
+      background: var(--gold);
+      box-shadow: 0 0 24px var(--gold);
+    }
+
+    /* مسرح الحوار - المحطة 3 */
+    .stage-box {
+      background: linear-gradient(180deg, #102a42 0%, #183d5e 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .dialogue-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dialogue-row.user-side {
+      flex-direction: row-reverse;
+    }
+
+    .avatar-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--navy-deep);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dialogue-row.user-side .avatar-pill {
+      background: var(--teal-light);
+      color: #fff;
+    }
+
+    .speech-bubble {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      line-height: 1.7;
+      max-width: 82%;
+    }
+
+    .dialogue-row.user-side .speech-bubble {
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .confidence-banner {
+      background: linear-gradient(135deg, #17545c, #0e2438);
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border-right: 5px solid var(--gold);
+      margin-top: 14px;
+      font-size: 0.96rem;
+      line-height: 1.7;
+    }
+
+    /* شجرة الأثر - المحطة 4 (التصميم السابق الأنيق) */
+    .tree-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #e8f3ef;
+      border: 1px solid #b8dcd0;
+      padding: 14px 18px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+    }
+
+    .tree-visual {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.7rem;
+    }
+
+    .leaf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #d3e5de;
+      color: #4f6b61;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.35s ease;
+    }
+
+    .leaf-badge.grown {
+      background: var(--success);
+      color: #fff;
+      transform: scale(1.04);
+    }
+
+    textarea.text-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #d5cab4;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--ink);
+      margin-bottom: 10px;
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    textarea.text-input:focus {
+      outline: none;
+      border-color: var(--teal);
+    }
+
+    /* شاشة الإنجاز النهائية */
+    #screen-certificate {
+      text-align: center;
+      animation: fadeUp 0.7s ease;
+    }
+
+    .cert-card {
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 24px;
+      padding: 36px 28px;
+      border: 6px double var(--gold);
+      box-shadow: var(--shadow);
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .cert-summary {
+      background: #efe8d5;
+      border-radius: 14px;
+      padding: 18px;
+      margin: 20px 0;
+      text-align: right;
+      line-height: 1.85;
+      font-size: 0.98rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.88rem;
+      color: #b7c9d6;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- 1. شاشة البداية -->
+    <section id="screen-welcome">
+      <div class="badge-initiative"> مبادرة تفاعلية لبرنامج أقرأ لأرتقي</div>
+      <h1 class="hero-title">أقرأ <span>لأرتقي</span></h1>
+      <p class="hero-sub">
+        رحلة قرائية تطبيقية متدرجة تأخذكِ عبر أربع محطات مترابطة؛ تبدأ بالتمكن والدقة، ثم الفهم والتفكير، فالتعبير والحوار، وتُثمر ببناء الشخصية وصناعة الأثر.
+      </p>
+      <button id="btn-start-journey" class="btn-primary">
+        <span>ابدأي الرحلة</span>
+        <span>🚀</span>
+      </button>
+    </section>
+
+    <!-- 2. شاشة خريطة الرحلة والشرح الصوتي -->
+    <section id="screen-map" class="hidden">
+      <div class="audio-guide-box">
+        <div class="audio-top">
+          <div class="audio-status">
+            <div id="wave-indicator" class="wave-bars">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span id="audio-status-text">استمعي لشرح الرحلة لفتح المحطة الأولى...</span>
+          </div>
+          <button id="btn-skip-audio" class="btn-secondary" style="padding: 6px 14px; font-size: 0.85rem;">
+            تخطي الشرح ⏭
+          </button>
+        </div>
+        <div class="progress-track">
+          <div id="audio-progress" class="progress-fill"></div>
+        </div>
+        <p class="audio-caption" id="audio-caption">
+          «مرحبًا بكِ في رحلة أقرأ لأرتقي .. أمامكِ أربع محطات متتالية؛ في المحطة الأولى نُتقن القراءة الدقيقة، وفي الثانية نغوص في الفهم والتفكير، وفي الثالثة نتحاور بثقة، وفي الرابعة نبني شخصيتنا ونصنع الأثر. فور انتهاء الشرح ستُفتح لكِ المحطة الأولى لتبدأي الانطلاق»
+        </p>
+        <audio id="intro-audio" src="intro.mp3" preload="auto"></audio>
+      </div>
+
+      <div class="map-grid">
+        <div id="node-1" class="map-node">
+          <div class="node-icon">📖</div>
+          <div class="node-num">المسار الأول</div>
+          <div class="node-title">أقرأ لأتمكن</div>
+          <div class="node-desc">قراءة دقيقة، ومعاني مفردات، وطلاقة، ووقف سليم.</div>
+          <div id="badge-node-1" class="node-badge">🔒 بانتظار انتهاء الشرح</div>
+        </div>
+
+        <div class="map-node">
+          <div class="node-icon">💡</div>
+          <div class="node-num">المسار الثاني</div>
+          <div class="node-title">اقرأ لأفهم وأفكر</div>
+          <div class="node-desc">الفكرة الرئيسة، الاستنتاج، المقارنة، والرأي والحقيقة.</div>
+          <div class="node-badge">🔒 يُفتح بعد إتمام المسار الأول</div>
+        </div>
+
+        <div class="map-node">
+          <div class="node-icon">💬</div>
+          <div class="node-num">المسار الثالث</div>
+          <div class="node-title">اقرأ لأعبر</div>
+          <div class="node-desc">مراجعة النص والتحاور حول فكرته بطلاقة وثقة.</div>
+          <div class="node-badge">🔒 يُفتح بعد إتمام المسار الثاني</div>
+        </div>
+
+        <div class="map-node">
+          <div class="node-icon">🌳</div>
+          <div class="node-num">المسار الرابع</div>
+          <div class="node-title">اقرأ لأبني شخصيتي وأؤثر</div>
+          <div class="node-desc">مواقف من السيرة وتطبيقها العملي في الحياة.</div>
+          <div class="node-badge">🔒 يُفتح بعد إتمام المسار الثالث</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. شاشة الانتقال بين المحطات -->
+    <section id="screen-transition" class="hidden">
+      <div class="transition-card">
+        <div id="trans-icon" class="transition-icon"></div>
+        <div id="trans-badge" class="paper-strip gold" style="margin-bottom: 14px;">اكتملت المحطة بنجاح</div>
+        <h2 id="trans-title" style="font-size: 1.9rem; font-weight: 900; margin-bottom: 12px; color: #fff;"></h2>
+        <p id="trans-desc" style="color: #d7e4ec; font-size: 1.06rem; line-height: 1.85; margin-bottom: 26px;"></p>
+        <button id="btn-continue-next-station" class="btn-primary">
+          <span id="trans-btn-text">انطلقي للمحطة التالية</span>
+          <span>🚀</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. شاشة المحطات التطبيقية المتصلة -->
+    <section id="screen-station" class="hidden">
+      <div class="journey-stepper">
+        <div id="stepper-1" class="step-pill active">1. أتمكن</div>
+        <div id="stepper-2" class="step-pill">2. أفهم وأفكر</div>
+        <div id="stepper-3" class="step-pill">3. أعبر</div>
+        <div id="stepper-4" class="step-pill">4. أبني وأؤثر</div>
+      </div>
+
+      <div id="station-content" class="station-card"></div>
+    </section>
+
+    <!-- 5. شاشة الإنجاز النهائية -->
+    <section id="screen-certificate" class="hidden">
+      <div class="cert-card">
+        <div class="paper-strip gold" style="margin-bottom: 14px;">🏆 وسام الارتقاء القرائي</div>
+        <h2 style="font-size: 2rem; color: var(--navy); font-weight: 900; margin-bottom: 8px;">
+          أتممتِ رحلة «أقرأ لأرتقي» بنجاح!
+        </h2>
+        <p style="color: var(--muted); font-size: 1.05rem;">
+          انتقلتِ من التمكّن والدقة، إلى الفهم العميق، فالحوار الواثق، وصولاً إلى ترجمة القيم إلى أثر حيّ.
+        </p>
+
+        <div id="cert-details" class="cert-summary"></div>
+
+        <div style="margin-top: 22px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <button id="btn-download-cert" class="btn-primary">تحميل الوسام  📥</button>
+          <button id="btn-restart" class="btn-secondary" style="color: var(--navy); border-color: var(--navy);">إعادة الرحلة ↺</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+إعداد الطالبة: ردينة أسامة الشريف <br>  بإشراف المعلمات أ- ليلى الجهني ، أ- خلود الهذلي ، أ- ريم الأحمدي
+  </footer>
+
+  <script>
+    const state = {
+      currentStation: 1,
+      qIndex: { 1: 0, 2: 0, 3: 0, 4: 0 },
+      completed: { 1: false, 2: false, 3: false, 4: false },
+      timerInterval: null,
+      answers: {
+        s3Insight: '',
+        s3DialogueReplies: [],
+        s4Practices: []
+      }
+    };
+
+    /* ================= بيانات شاشات الانتقال بين المحطات ================= */
+    const stationTransitions = {
+      2: {
+        icon: '💡',
+        badge: 'أتممتِ المسار الأول: أقرأ لأتمكن ✅',
+        title: 'المحطة القادمة: اقرأ لأفهم وأفكر',
+        desc: 'بعد أن أتقنتِ دقة القراءة، ومعاني المفردات، والطلاقة، والوقف السليم؛ ننتقل الآن إلى أفق أعمق حيث نستخلص الفكرة الرئيسة، ونستنتج ما بين السطور، ونقارن بين النصوص.',
+        btnText: 'دخول المسار الثاني: اقرأ لأفهم وأفكر'
+      },
+      3: {
+        icon: '💬',
+        badge: 'أتممتِ المسار الثاني: اقرأ لأفهم وأفكر ✅',
+        title: 'المحطة القادمة: اقرأ لأعبر',
+        desc: 'لقد أضاء مصباح الفهم العميق. الآن ننتقل إلى مسرح الحوار القرائي لنراجع الأفكار ونعبّر عنها بطلاقة وثقة مستندين إلى ما قرأناه.',
+        btnText: 'دخول المسار الثالث: اقرأ لأعبر'
+      },
+      4: {
+        icon: '🌳',
+        badge: 'أتممتِ المسار الثالث: اقرأ لأعبر ✅',
+        title: 'المحطة الختامية: اقرأ لأبني شخصيتي وأؤثر',
+        desc: 'وصلتِ إلى ثمرة الرحلة. هنا نتأمل المواقف والسير، ونترجم قيمها إلى خطوات عملية نصنع بها أثراً حقيقياً في حياتنا.',
+        btnText: 'دخول المسار الرابع: اقرأ لأبني شخصيتي وأؤثر'
+      }
+    };
+
+    /* ================= بنك أسئلة المسار الأول: أقرأ لأتمكن ================= */
+    const station1Questions = [
+      {
+        skill: 'قراءة دقيقة — ضبط آخر الكلمة',
+        passage: '«إنّ بناء العقول بالمعرفة يُورِثُ صاحبه (عزة) في الرأي وسدادًا في القرار».',
+        prompt: 'ما الضبط الصحيح لنهاية كلمة «عزة» وفق موقعها الإعرابي في الجملة؟',
+        options: [
+          {
+            text: 'عِزَّةٌ (تنوين ضم)',
+            correct: false,
+            hint: 'تنوين الضم علامة رفع؛ تأملي الفعل «يُورِثُ» وما يحتاج إليه من مفعول به في الجملة.'
+          },
+          {
+            text: 'عِزَّةً (تنوين فتح)',
+            correct: true,
+            reason: 'الإجابة صحيحة لأن «عِزَّةً» مفعول به ثانٍ منصوب للفعل «يُورِثُ»، فتُضبط نهايتها بتنوين الفتح.'
+          },
+          {
+            text: 'عِزَّةٍ (تنوين كسر)',
+            correct: false,
+            hint: 'تنوين الكسر يأتي في حالة الجر، والكلمة هنا لم تُسبق بحرف جر ولا إضافة.'
+          }
+        ]
+      },
+      {
+        skill: 'قراءة دقيقة — ضبط أول الكلمة',
+        passage: '«يُعَدُّ (بر) الوالدين من أعظم أبواب الخير والتوفيق في حياة الإنسان».',
+        prompt: 'أي ضبط لحرف الباء في أول كلمة «بر» يجعلها بمعنى «الإحسان والطاعة»؟',
+        options: [
+          {
+            text: 'بَـرُّ (بفتح الباء)',
+            correct: false,
+            hint: 'فتح الباء في هذه الكلمة يدل على اليابسة مقابل البحر؛ فكّرِ في الحركة التي تعني الإحسان.'
+          },
+          {
+            text: 'بُـرُّ (بضم الباء)',
+            correct: false,
+            hint: 'ضم الباء في هذه الكلمة يُطلق على القمح؛ جرّبِ حركة أخرى تناسب الإحسان للوالدين.'
+          },
+          {
+            text: 'بِـرُّ (بكسر الباء)',
+            correct: true,
+            reason: 'أحسنتِ. «البِرّ» بكسر الباء يعني الإحسان والطاعة والخير، أما بفتح الباء (البَرّ) فيعني اليابسة، وبضم الباء (البُرّ) فيعني القمح.'
+          }
+        ]
+      },
+      {
+        skill: 'مفردات جديدة — فهم الكلمات غير المألوفة',
+        passage: '«القارئ المتأني لا يكتفي بظاهر العبارة، بل (يسبر) أغوار النص ليستخرج ما فيه من دلالات علمية وأدبية».',
+        prompt: 'ما معنى كلمة «يسبر» في هذا السياق؟',
+        options: [
+          {
+            text: 'يفحص بعمق ويستكشف حقيقته',
+            correct: true,
+            reason: 'صحيح. «سَبَرَ الشيءَ يَسْبُرُه» أي امتحنه واختبر عمقه ووقف على حقيقته، ومنه سُمّي المِسْبار الذي تُقاس به الأعماق.'
+          },
+          {
+            text: 'يتجاوز السطور بسرعة دون توقف',
+            correct: false,
+            hint: 'لاحظي أن الجملة بدأت بنفي الاكتفاء بظاهر العبارة؛ فالمعنى المطلوب يعبّر عن التعمق لا التجاوز.'
+          },
+          {
+            text: 'يعيد نسخ النص كما هو',
+            correct: false,
+            hint: 'النسخ نقل حرفي للظاهر، بينما الكلمة هنا مرتبطة بـ (أغوار النص) واستخراج الدلالات.'
+          }
+        ]
+      },
+      {
+        skill: 'مفردات جديدة — إثراء الحصيلة اللغوية',
+        passage: '«تحتاج النهضة التقنية إلى عقول (تستشرف) المستقبل وتستعد لتحدياته قبل وقوعها».',
+        prompt: 'ما المقصود بكلمة «تستشرف» في الجملة السابقة؟',
+        options: [
+          {
+            text: 'تتردّد في اتخاذ القرار',
+            correct: false,
+            hint: 'اربطي الكلمة بقوله بعدها «وتستعد لتحدياته قبل وقوعها» لتكتشفِ دلالتها الإيجابية.'
+          },
+          {
+            text: 'تتطلّع إلى القادم وتستقرئ ملامحه',
+            correct: true,
+            reason: 'ممتاز. «استشرف المستقبل» أي رفع بصره ونظره متطلعاً لما هو آتٍ لاستقرائه والاستعداد له.'
+          },
+          {
+            text: 'تكتفي بتكرار تجارب الماضي',
+            correct: false,
+            hint: 'الكلمة هنا متعلقة بـ «المستقبل» وما هو آتٍ، لا بالماضي.'
+          }
+        ]
+      },
+      {
+        type: 'timer',
+        skill: 'طلاقة أفضل — القراءة الصامتة المنضبطة',
+        passage: '«الْقِرَاءَةُ الْوَاعِيَةُ لَيْسَتْ سِبَاقاً لِإِنْهَاءِ الصَّفَحَاتِ، بَلْ هِيَ رِحْلَةٌ هَادِئَةٌ يَتَوَازَنُ فِيهَا وُضُوحُ النُّطْقِ مَعَ انْسِيَابِيَّةِ الْفَهْمِ، فَيَمْنَحُ الْقَارِئُ كُلَّ جُمْلَةٍ حَقَّهَا مِنَ التَّأَنِّي وَالْوَصْلِ دُونَ تَعَثُّرٍ أَوْ تَشَتُّتٍ».',
+        prompt: 'اضغطي على زر «ابدأ المؤقت» واقرأي الفقرة المشكولة السابقة بتركيز وانسيابية مع نفسكِ حتى ينتهي الوقت.'
+      },
+      {
+        skill: 'وقف سليم — أثر الوقف في اكتمال المعنى',
+        passage: '«لا تقرأ لتجادل وتُفحم الآخرين بل اقرأ لتفهم وتزن الأمور بعقل راجح».',
+        prompt: 'أين يكون موضع الوقف الصحيح في هذه الجملة حتى يكتمل المعنى الأول قبل الانتقال للاستدراك؟',
+        options: [
+          {
+            text: 'الوقف بعد كلمة «تقرأ» مباشرة',
+            correct: false,
+            hint: 'لو وقفتِ بعد «تقرأ» لصار المعنى نهياً مطلقاً عن القراءة! ابحثي عن نهاية الفكرة الأولى قبل أداة الاستدراك «بل».'
+          },
+          {
+            text: 'الوقف بعد كلمة «لتفهم»',
+            correct: false,
+            hint: 'تأملي حرف العطف «و» في «لتفهم وتزن الأمور»؛ الفعلان مترابطان ولا يُفصل بينهما.'
+          },
+          {
+            text: 'الوقف بعد كلمة «الآخرين» ثم استئناف «بل اقرأ...»',
+            correct: true,
+            reason: 'إجابة دقيقة. الوقف بعد «الآخرين» يُتمّ النهي الأول (لا تقرأ لتجادل وتُفحم الآخرين)، ثم يبدأ الاستدراك بـ «بل اقرأ...» لبيان الغاية الصحيحة.'
+          }
+        ]
+      },
+      {
+        skill: 'وقف سليم — تجنب الوقف المفسد للمعنى',
+        passage: '«لا نجاح يتحقق بالتمني وحده وإنما يُصنع بالمثابرة والتخطيط المستمر».',
+        prompt: 'ما موضع الوقف الصحيح الذي يحفظ المعنى ويجعله واضحًا ومؤثرًا؟',
+        options: [
+          {
+            text: 'الوقف بعد كلمة «لا نجاح»',
+            correct: false,
+            hint: 'الوقف بعد «لا نجاح» يقطع الخبر (يتحقق بالتمني وحده) عن المبتدأ فيترك المعنى ناقصاً.'
+          },
+          {
+            text: 'الوقف بعد كلمة «وحده» قبل البدء بـ «وإنما يُصنع...»',
+            correct: true,
+            reason: 'رائع. الوقف بعد «وحده» يُكمل جملة النفي الأولى بوضوح، ثم يبرز ما بعدها كحقيقة مقابلة تفسّر طريق النجاح.'
+          },
+          {
+            text: 'الوقف بعد كلمة «بالمثابرة»',
+            correct: false,
+            hint: 'الفصل بين «المثابرة» و«التخطيط المستمر» يقطع تتابع أسباب النجاح المترابطة.'
+          }
+        ]
+      }
+    ];
+
+    /* ================= بنك أسئلة المسار الثاني: اقرأ لأفهم وأفكر ================= */
+    const station2Questions = [
+      {
+        skill: 'تحديد الفكرة الرئيسة',
+        passage: '«تُشير الدراسات البيئية إلى أن زراعة الأشجار داخل الأحياء السكنية لا تقتصر على تجميل المشهد البصري، بل تُسهم في خفض درجات الحرارة صيفاً، وتنقية الهواء من الغبار، وتقليل التلوث الضوضائي، مما ينعكس إيجاباً على صحة السكان وجودة حياتهم».',
+        prompt: 'ما الفكرة الرئيسة التي يدور حولها النص السابق؟',
+        options: [
+          {
+            text: 'التشجير يقلل من التلوث الضوضائي فقط',
+            correct: false,
+            hint: 'تقليل الضوضاء واحد من أمثلة عدة ذكرها النص؛ ابحثي عن العبارة الأشمل التي تجمع كل الفوائد.'
+          },
+          {
+            text: 'ارتفاع درجات الحرارة في الصيف ظاهرة طبيعية',
+            correct: false,
+            hint: 'تأملي محور النص؛ هو يتحدث عن أثر الأشجار في الأحياء السكنية لا عن أسباب الصيف.'
+          },
+          {
+            text: 'التشجير الحضري يحقق فوائد بيئية وصحية تتجاوز الجانب الجمالي',
+            correct: true,
+            reason: 'صحيح. هذه العبارة جامعة شاملة تربط بين المظهر الجمالي والفوائد البيئية والصحية التي عدّدها النص كأمثلة داعمة.'
+          }
+        ]
+      },
+      {
+        skill: 'الاستنتاج من بين السطور',
+        passage: '«في كل مرة كان يواجه فيها الفريق البرمجي خطأً تقنياً، كانوا يدوّنون سببه وطريقة حله في سجل مشترك؛ وبعد ستة أشهر لاحظوا أن زمن إصلاح الأعطال انخفض إلى النصف».',
+        prompt: 'ماذا نستنتج من هذه التجربة رغم عدم التصريح به مباشرة؟',
+        options: [
+          {
+            text: 'توثيق التجارب والأخطاء يحوّل التحديات الفردية إلى خبرة جماعية تختصر الوقت مستقبلاً',
+            correct: true,
+            reason: 'استنتاج دقيق. النص لم يذكر كلمة «التوثيق» صراحة، لكن تدوين الأسباب والحلول وانخفاض الزمن للنصف يدل على أثر التراكم المعرفي.'
+          },
+          {
+            text: 'الأخطاء التقنية توقفت تماماً بعد ستة أشهر',
+            correct: false,
+            hint: 'اقرأي العبارة الأخيرة بدقة: «زمن إصلاح الأعطال انخفض إلى النصف»؛ هذا يعني أن الأعطال لم تتوقف تماماً.'
+          },
+          {
+            text: 'الفريق استبدل جميع أجهزته بأجهزة جديدة',
+            correct: false,
+            hint: 'لا يوجد في النص ما يشير إلى تغيير الأجهزة؛ السبب المذكور هو السجل المشترك.'
+          }
+        ]
+      },
+      {
+        skill: 'المقارنة بين النصوص',
+        compare: {
+          textA: 'النص (أ): «يرى الباحثون أن القراءة في المصادر الرقمية تمنح المتعلم سرعة الوصول إلى المعلومة وتحديثها المستمر، لكنها قد تُضعف التركيز العميق إذا تخللتها الإشعارات والتنقل السريع بين الروابط».',
+          textB: 'النص (ب): «تؤكد الدراسات التربوية أن القراءة في الكتاب الورقي تعزّز الترابط الذهني وتُقلّل التشتت البصري، غير أنها تتطلب جهداً أكبر في البحث عن المعلومة مقارنة بالبحث الفوري في النصوص الرقمية».'
+        },
+        prompt: 'بالمقارنة الدقيقة بين النصين (أ) و(ب)، ما الاستنتاج المقارن الأصح؟',
+        options: [
+          {
+            text: 'النص (أ) يفضل الكتاب الورقي تماماً، بينما النص (ب) يدعو إلى الاستغناء عن الكتب الورقية',
+            correct: false,
+            hint: 'أعيدي قراءة مطلع كل نص؛ النص (أ) بدأ بميزة المصادر الرقمية، والنص (ب) بدأ بميزة الكتاب الورقي.'
+          },
+          {
+            text: 'كلا النصين يعرض ميزة وتحدياً لكل وسيلة قراءة، حيث يتفوق الرقمي في سرعة البحث والورقي في عمق التركيز',
+            correct: true,
+            reason: 'قراءة مقارنة ممتازة. كل نص وازن بين الإيجابية والتحدي، وأظهر تكامل السرعة في الرقمي مع التركيز في الورقي.'
+          },
+          {
+            text: 'يتفق النصان على أن التشتت البصري يحدث في القراءة الورقية والرقمية بالدرجة نفسها',
+            correct: false,
+            hint: 'قارني بين آخر جملة في النص (أ) وأول جملة في النص (ب) لتلاحظي الفرق في أثر كل منهما على التركيز.'
+          }
+        ]
+      },
+      {
+        skill: 'التمييز بين الرأي والحقيقة',
+        passage: 'تأملِ العبارات التالية حول القراءة والمكتبات الرقمية:',
+        prompt: 'أيٌّ من العبارات الآتية تمثّل «حقيقة» قابلة للتحقق وليست مجرد «رأي» شخصي؟',
+        options: [
+          {
+            text: 'الروايات التاريخية هي أجمل أنواع الأدب على الإطلاق',
+            correct: false,
+            hint: 'كلمة «أجمل» تعبّر عن ذوق شخصي يختلف من قارئ لآخر، فهي رأي لا حقيقة.'
+          },
+          {
+            text: 'لا يمكن لأي شخص الاستمتاع بالقراءة إلا في الصباح الباكر',
+            correct: false,
+            hint: 'توقيت الاستمتاع بالقراءة يختلف باختلاف عادات الناس، لذا يُعدّ حكمًا شخصيًا.'
+          },
+          {
+            text: 'تتيح المكتبات الرقمية للباحث الوصول إلى آلاف الكتب عبر الإنترنت في أي وقت',
+            correct: true,
+            reason: 'صحيح. هذه حقيقة واقعية يمكن التحقق منها ومشاهدتها فعلياً، بخلاف الآراء التي تعبّر عن تفضيل شخصي أو حكم ذوقي.'
+          }
+        ]
+      }
+    ];
+
+    /* ================= بنك أسئلة المسار الثالث: اقرأ لأعبر ================= */
+    const station3Questions = [
+      {
+        type: 'mcq',
+        skill: 'مراجعة النص واستخلاص محور النقاش',
+        passage: 'نص للمراجعة: «يرى بعض المهتمين بالتقنية أن الملخصات السريعة تغني عن قراءة الكتب الكاملة، بينما يؤكد الباحثون أن الكتاب الكامل يبني التسلسل المنطقي ويمنح القارئ السياق والأدلة التي لا تظهر في الملخصات المختصرة».',
+        prompt: 'الخطوة الأولى قبل الحوار هي مراجعة النص بدقة؛ ما القضية المحورية التي يطرحها النص للمناقشة؟',
+        options: [
+          {
+            text: 'ارتفاع أسعار طباعة الكتب الورقية في المكتبات',
+            correct: false,
+            hint: 'راجعي النص مرة أخرى؛ هل ورد فيه ذكر لأسعار الطباعة؟ ركّزي على المقارنة بين الملخص والكتاب الكامل.'
+          },
+          {
+            text: 'الفرق بين الاكتفاء بالملخصات السريعة وقراءة الكتب الكاملة في بناء الفهم العميق',
+            correct: true,
+            reason: 'ممتاز. تحديد القضية المحورية بدقة يمنحكِ وضوحًا في الحوار فلا تخرجي عن موضوع النقاش أو تخلطي بين الأفكار.'
+          },
+          {
+            text: 'طريقة تصميم أغلفة الكتب لجذب القراء',
+            correct: false,
+            hint: 'تصميم الأغلفة لم يُذكر في النص؛ المراجعة الدقيقة تلتزم بالفكرة المطروحة في النص.'
+          }
+        ]
+      },
+      {
+        type: 'dialogue-write',
+        skill: 'التحاور حول الفكرة بطلاقة واستناد علمي',
+        dialoguePartner: 'المحاور: «أنا أكتفي بقراءة ملخص من صفحة واحدة لأي كتاب، وأرى أن قراءة الكتاب كاملاً مضيعة للوقت.»',
+        prompt: 'بناءً على مراجعتكِ للنص السابق، اكتبي ردكِ الحواري على المحاور بطلاقة وثقة:',
+        placeholder: 'اكتبي ردكِ الحواري هنا موضحةً وجهة نظرك مستندةً إلى ما قرأتِه...'
+      },
+      {
+        type: 'dialogue-write',
+        skill: 'توسيع الحوار القرائي وربطه بالواقع',
+        dialoguePartner: 'المحاور: «وكيف نجمع بين ضيق الوقت وبين الرغبة في القراءة العميقة إذن؟»',
+        prompt: 'اكتبي ردكِ الحواري الذي تُكملين به النقاش وتقدّمين فيه حلاً عمليًا مقنعًا:',
+        placeholder: 'اكتبي حلكِ العملي وردكِ على المحاور هنا...'
+      }
+    ];
+
+    /* ================= بنك أسئلة المسار الرابع: اقرأ لأبني شخصيتي وأؤثر ================= */
+    const station4Questions = [
+      {
+        leafTitle: 'ورقة الأمانة',
+        skill: 'سيرة ومواقف — الأمانة والثبات على المبدأ',
+        passage: '«رغم اشتداد أذى قريش للنبي ﷺ وتآمرهم عليه ليلة الهجرة، لم يغادر مكة إلا بعد أن كلّف عليّ بن أبي طالب رضي الله عنه بردّ الودائع والأمانات إلى أصحابها من أهل مكة، حتى لمن كانوا يعادونه».',
+        prompt: 'ما القيمة التربوية الكبرى التي يغرسها هذا الموقف النبوي في شخصية القارئ؟',
+        options: [
+          {
+            text: 'تأجيل أداء الحقوق حتى تتغير الظروف تمامًا',
+            correct: false,
+            hint: 'لاحظي أن النبي ﷺ لم يؤجل ردّ الأمانات رغم خطورة ليلة الهجرة؛ تأملي دلالة المبادرة بأداء الحقوق.'
+          },
+          {
+            text: 'حصر الأمانة في التعامل مع الأصدقاء فقط',
+            correct: false,
+            hint: 'أصحاب الودائع كانوا من أهل مكة الذين عادوه؛ فالموقف يدل على شمول الأمانة.'
+          },
+          {
+            text: 'الأمانة مبدأ ثابت لا يتأثر بالخصومة ولا بالظروف الصعبة',
+            correct: true,
+            reason: 'صحيح. من أعظم دروس السيرة أن القيم الأخلاقية كالأمانة تظل راسخة في أصعب اللحظات، ولا تُنتقص حتى مع المخالفين.'
+          }
+        ],
+        practicePrompt: 'الآن دوركِ: كيف ستطبّقين قيمة «الأمانة» في حياتكِ اليومية (في المدرسة، أو مع زميلاتكِ، أو في استخدامكِ للتقنية)؟'
+      },
+      {
+        leafTitle: 'ورقة التسامح والعفو',
+        skill: 'سيرة ومواقف — العفو عند المقدرة',
+        passage: '«يوم فتح مكة، وقف النبي ﷺ أمام أهلها الذين أخرجوه وحاربوه لسنوات، وقد أصبح في موضع القوة والتمكين، فسألهم: ما تظنون أني فاعل بكم؟ فقالوا: أخ كريم وابن أخ كريم؛ فقال ﷺ: اذهبوا فأنتم الطلقاء».',
+        prompt: 'كيف يبني هذا الموقف شخصية القارئ ويؤثر في محيطه؟',
+        options: [
+          {
+            text: 'يعلمنا أن القوة الحقيقية تظهر في العفو وكسب القلوب لا في الانتقام',
+            correct: true,
+            reason: 'أحسنتِ. العفو عند المقدرة يحوّل الخصوم إلى محبّين، ويبني شخصية متزنة قادرة على صناعة السلام والإصلاح.'
+          },
+          {
+            text: 'التنازل عن الحقوق بدافع الضعف والخوف',
+            correct: false,
+            hint: 'تأملي سياق فتح مكة: لقد كان ﷺ في قمة القوة والتمكين؛ فالعفو هنا اختيار الأقوياء.'
+          },
+          {
+            text: 'نسيان الدروس المستفادة من المواقف السابقة',
+            correct: false,
+            hint: 'الموقف يبرز السمو الأخلاقي في التعامل مع الناس عند القدرة، لا إهمال التجارب.'
+          }
+        ],
+        practicePrompt: 'اكتبي موقفًا أو خطوة عملية: كيف ستطبّقين «العفو والتسامح» في تعاملكِ مع من حولكِ؟'
+      },
+      {
+        leafTitle: 'ورقة الإيثار والعطاء',
+        skill: 'سيرة ومواقف — الإيثار والتكافل الاجتماعي',
+        passage: '«حين هاجر الصحابة إلى المدينة المنورة، استقبلهم الأنصار بقلوب مفتوحة، فقاسموهم البيوت والأموال والأعمال، وآثروهم على أنفسهم حتى نزلت فيهم آية تُخلّد عطاءهم: ﴿وَيُؤْثِرُونَ عَلَىٰ أَنفُسِهِمْ وَلَوْ كَانَ بِهِمْ خَصَاصَةٌ﴾».',
+        prompt: 'ما الأثر الذي يتركه تفعيل قيمة الإيثار والعطاء في مجتمعنا اليوم؟',
+        options: [
+          {
+            text: 'الاعتماد الكلي على الآخرين دون عمل',
+            correct: false,
+            hint: 'المهاجرون بادروا بالعمل والتجارة فور وصولهم؛ الإيثار كان جسراً للتعاون والتكافل.'
+          },
+          {
+            text: 'تعزيز روح التكافل والمبادرة لمساعدة الآخرين ومشاركتهم الخير',
+            correct: true,
+            reason: 'ممتاز. الإيثار ينقل القارئ من التمركز حول الذات إلى المبادرة بالعطاء ونفع المجتمع بالعلم والوقت والجهد.'
+          },
+          {
+            text: 'تقديم المساعدة فقط عند توفر فائض كبير',
+            correct: false,
+            hint: 'قوله تعالى «وَلَوْ كَانَ بِهِمْ خَصَاصَةٌ» يدل على أنهم بذلوا الخير رغم حاجتهم.'
+          }
+        ],
+        practicePrompt: 'شاركينا تطبيقكِ الشخصي: كيف ستطبّقين «الإيثار ومساعدة الآخرين» في مدرستكِ أو أسرتكِ؟'
+      }
+    ];
+
+    /* ================= شاشة البداية والصوت التمهيدي ================= */
+    const btnStart = document.getElementById('btn-start-journey');
+    const screenWelcome = document.getElementById('screen-welcome');
+    const screenMap = document.getElementById('screen-map');
+    const screenTransition = document.getElementById('screen-transition');
+    const screenStation = document.getElementById('screen-station');
+    const screenCert = document.getElementById('screen-certificate');
+
+    const introAudio = document.getElementById('intro-audio');
+    const audioProgress = document.getElementById('audio-progress');
+    const audioStatusText = document.getElementById('audio-status-text');
+    const waveIndicator = document.getElementById('wave-indicator');
+    const btnSkipAudio = document.getElementById('btn-skip-audio');
+    const node1 = document.getElementById('node-1');
+    const badgeNode1 = document.getElementById('badge-node-1');
+
+    let audioTimer = null;
+
+    function unlockFirstStationOnMap() {
+      clearInterval(audioTimer);
+      audioProgress.style.width = '100%';
+      waveIndicator.classList.add('paused');
+      audioStatusText.textContent = 'اكتمل الشرح! اضغطي على «المسار الأول» للانطلاق في الرحلة ';
+      btnSkipAudio.classList.add('hidden');
+      node1.classList.add('unlocked');
+      badgeNode1.textContent = ' جاهزة للانطلاق — اضغطي هنا';
+    }
+
+    function startIntroGuide() {
+      let usingRealAudio = false;
+
+      introAudio.play().then(() => {
+        usingRealAudio = true;
+        audioTimer = setInterval(() => {
+          if (introAudio.duration) {
+            const pct = Math.min(100, (introAudio.currentTime / introAudio.duration) * 100);
+            audioProgress.style.width = pct + '%';
+          }
+        }, 120);
+        introAudio.onended = () => unlockFirstStationOnMap();
+      }).catch(() => {
+        usingRealAudio = false;
+      });
+
+      setTimeout(() => {
+        if (!usingRealAudio) {
+          const totalMs = 9000;
+          const stepMs = 100;
+          let elapsed = 0;
+          audioTimer = setInterval(() => {
+            elapsed += stepMs;
+            const pct = Math.min(100, (elapsed / totalMs) * 100);
+            audioProgress.style.width = pct + '%';
+            if (elapsed >= totalMs) {
+              unlockFirstStationOnMap();
+            }
+          }, stepMs);
+        }
+      }, 250);
+    }
+
+    btnStart.addEventListener('click', () => {
+      screenWelcome.classList.add('hidden');
+      screenMap.classList.remove('hidden');
+      startIntroGuide();
+    });
+
+    btnSkipAudio.addEventListener('click', () => {
+      introAudio.pause();
+      unlockFirstStationOnMap();
+    });
+
+    node1.addEventListener('click', () => {
+      if (!node1.classList.contains('unlocked')) return;
+      screenMap.classList.add('hidden');
+      screenStation.classList.remove('hidden');
+      renderStation(1);
+    });
+
+    /* ================= شاشة الانتقال بين المحطات ================= */
+    function showTransitionToStation(nextNum) {
+      const info = stationTransitions[nextNum];
+      document.body.className = `theme-station-${nextNum}`;
+      screenStation.classList.add('hidden');
+      screenTransition.classList.remove('hidden');
+
+      document.getElementById('trans-icon').textContent = info.icon;
+      document.getElementById('trans-badge').textContent = info.badge;
+      document.getElementById('trans-title').textContent = info.title;
+      document.getElementById('trans-desc').textContent = info.desc;
+      document.getElementById('trans-btn-text').textContent = info.btnText;
+
+      const btnGo = document.getElementById('btn-continue-next-station');
+      btnGo.onclick = () => {
+        screenTransition.classList.add('hidden');
+        screenStation.classList.remove('hidden');
+        renderStation(nextNum);
+      };
+    }
+
+    /* ================= شريط المحطات العلوي ================= */
+    function updateStepper(num) {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`stepper-${i}`);
+        el.classList.remove('active', 'done');
+        if (state.completed[i]) el.classList.add('done');
+        if (i === num) el.classList.add('active');
+      }
+    }
+
+    function buildQuestionHeader(currentIdx, totalCount, skillLabel) {
+      let dotsHtml = '';
+      for (let i = 0; i < totalCount; i++) {
+        const cls = i < currentIdx ? 'done' : (i === currentIdx ? 'active' : '');
+        dotsHtml += `<span class="q-dot ${cls}"></span>`;
+      }
+      return `
+        <div class="question-meta">
+          <span class="q-counter">السؤال ${currentIdx + 1} من ${totalCount}</span>
+          <span class="q-skill-badge">${skillLabel}</span>
+          <div class="q-dots">${dotsHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderStation(num) {
+      state.currentStation = num;
+      document.body.className = `theme-station-${num}`;
+      clearInterval(state.timerInterval);
+      updateStepper(num);
+      const container = document.getElementById('station-content');
+
+      if (num === 1) renderStation1(container);
+      if (num === 2) renderStation2(container);
+      if (num === 3) renderStation3(container);
+      if (num === 4) renderStation4(container);
+    }
+
+    /* ================= المحطة 1: أقرأ لأتمكن ================= */
+    function renderStation1(container) {
+      const idx = state.qIndex[1];
+      const total = station1Questions.length;
+      const q = station1Questions[idx];
+
+      let bodyHtml = '';
+      if (q.type === 'timer') {
+        bodyHtml = `
+          <div class="task-box">
+            <div class="task-title">${q.prompt}</div>
+            <div class="timer-panel">
+              <div>
+                <div style="font-weight: 800; color: var(--navy); margin-bottom: 4px;">مؤقت القراءة الصامتة (15 ثانية)</div>
+                <div style="font-size: 0.9rem; color: var(--muted);">ِاضغطي «ابدأ المؤقت» عندما تكونين مستعدةً لقراءة الفقرة أعلاه مع نفسك.</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div id="s1-timer-display" class="timer-badge">15 ث</div>
+                <button id="btn-start-reading-timer" class="btn-primary" style="padding: 10px 20px; font-size: 0.98rem;">
+                  ⏱ ابدأ المؤقت
+                </button>
+              </div>
+            </div>
+            <div id="s1-timer-feedback"></div>
+            <div id="s1-next-wrap" class="next-action-bar hidden"></div>
+          </div>
+        `;
+      } else {
+        const optsHtml = q.options.map((opt, i) => `
+          <button class="opt-btn" data-opt="${i}">${opt.text}</button>
+        `).join('');
+
+        bodyHtml = `
+          <div class="task-box">
+            <div class="task-title">${q.prompt}</div>
+            <div class="options-grid" id="s1-options">${optsHtml}</div>
+            <div id="s1-explanation"></div>
+            <div id="s1-next-wrap" class="next-action-bar hidden"></div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="station-header">
+          <div>
+            <span class="station-tag">المسار الأول</span>
+            <h2 class="station-name">أقرأ لأتمكن</h2>
+          </div>
+          <div class="station-slogan">تتدرج القراءة حتى تصبح أكثر يسراً</div>
+        </div>
+
+        ${buildQuestionHeader(idx, total, q.skill)}
+
+        <div class="reading-box">${q.passage}</div>
+
+        ${bodyHtml}
+      `;
+
+      if (q.type === 'timer') {
+        const btnTimer = document.getElementById('btn-start-reading-timer');
+        const display = document.getElementById('s1-timer-display');
+        const fb = document.getElementById('s1-timer-feedback');
+        const nextWrap = document.getElementById('s1-next-wrap');
+
+        btnTimer.addEventListener('click', () => {
+          btnTimer.disabled = true;
+          btnTimer.textContent = 'جاري القراءة...';
+          let sec = 15;
+          state.timerInterval = setInterval(() => {
+            sec--;
+            display.textContent = sec + ' ث';
+            if (sec <= 0) {
+              clearInterval(state.timerInterval);
+              display.textContent = 'اكتمل ✅';
+              btnTimer.textContent = 'تمّت القراءة';
+              fb.innerHTML = `
+                <div class="explanation-box is-correct">
+                  <strong>أحسنتِ. أتممتِ القراءة الهادئة بانسيابية:</strong>
+                  التدرّب على القراءة المتأنية مع ضبط النفس يُنمّي الطلاقة ويهيّئك للانتقال إلى مهارة الوقف السليم.
+                </div>
+              `;
+              nextWrap.classList.remove('hidden');
+              nextWrap.innerHTML = `<button id="btn-s1-next" class="btn-primary" style="padding: 11px 28px; font-size: 1rem;">التالي ←</button>`;
+              document.getElementById('btn-s1-next').addEventListener('click', () => {
+                state.qIndex[1]++;
+                renderStation1(container);
+              });
+            }
+          }, 1000);
+        });
+      } else {
+        const expBox = document.getElementById('s1-explanation');
+        const nextWrap = document.getElementById('s1-next-wrap');
+        const btns = container.querySelectorAll('#s1-options .opt-btn');
+
+        btns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const chosenIdx = Number(btn.dataset.opt);
+            const chosen = q.options[chosenIdx];
+
+            if (chosen.correct) {
+              btns.forEach((b) => (b.disabled = true));
+              btn.classList.add('correct');
+              expBox.innerHTML = `
+                <div class="explanation-box is-correct">
+                  <strong>✅ إجابة صحيحة — لماذا؟</strong>
+                  ${chosen.reason}
+                </div>
+              `;
+
+              const isLast = idx === total - 1;
+              if (isLast) state.completed[1] = true;
+
+              nextWrap.classList.remove('hidden');
+              nextWrap.innerHTML = `
+                <button id="btn-s1-next" class="btn-primary" style="padding: 12px 30px; font-size: 1.02rem;">
+                  ${isLast ? 'انتقلي للمسار الثاني: اقرأ لأفهم وأفكر 🚀' : 'التالي ←'}
+                </button>
+              `;
+              document.getElementById('btn-s1-next').addEventListener('click', () => {
+                if (isLast) {
+                  showTransitionToStation(2);
+                } else {
+                  state.qIndex[1]++;
+                  renderStation1(container);
+                }
+              });
+            } else {
+              btn.classList.add('wrong');
+              btn.disabled = true;
+              expBox.innerHTML = `
+                <div class="explanation-box is-wrong">
+                  <strong>💡 فكّري مرة أخرى:</strong>
+                  ${chosen.hint}
+                </div>
+              `;
+            }
+          });
+        });
+      }
+    }
+
+    /* ================= المحطة 2: اقرأ لأفهم وأفكر ================= */
+    function renderStation2(container) {
+      const idx = state.qIndex[2];
+      const total = station2Questions.length;
+      const q = station2Questions[idx];
+
+      const contentBlock = q.compare
+        ? `<div class="compare-grid">
+             <div class="compare-card"><strong>النص الأول</strong>${q.compare.textA}</div>
+             <div class="compare-card"><strong>النص الثاني</strong>${q.compare.textB}</div>
+           </div>`
+        : `<div class="reading-box">${q.passage}</div>`;
+
+      const optsHtml = q.options.map((opt, i) => `
+        <button class="opt-btn" data-opt="${i}">${opt.text}</button>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="station-header">
+          <div>
+            <span class="station-tag">المسار الثاني</span>
+            <h2 class="station-name">اقرأ لأفهم وأفكر</h2>
+          </div>
+          <div class="station-slogan">هنا لا نتوقف عند ما تقوله الكلمات</div>
+        </div>
+
+        <div class="lamp-banner">
+          <div id="s2-lamp" class="lamp-bulb ${idx > 0 ? 'lit' : ''}">💡</div>
+          <div>
+            <div style="font-weight: 800; color: var(--gold);">مصباح الفهم العميق والتفكير الناقد</div>
+            <div style="font-size: 0.9rem; color: #d5e3ed;">كل إجابة صحيحة تزيد إشراقة الفهم وتكشف ما وراء السطور.</div>
+          </div>
+        </div>
+
+        ${buildQuestionHeader(idx, total, q.skill)}
+
+        ${contentBlock}
+
+        <div class="task-box">
+          <div class="task-title">${q.prompt}</div>
+          <div class="options-grid" id="s2-options">${optsHtml}</div>
+          <div id="s2-explanation"></div>
+          <div id="s2-next-wrap" class="next-action-bar hidden"></div>
+        </div>
+      `;
+
+      const expBox = document.getElementById('s2-explanation');
+      const nextWrap = document.getElementById('s2-next-wrap');
+      const lamp = document.getElementById('s2-lamp');
+      const btns = container.querySelectorAll('#s2-options .opt-btn');
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const chosen = q.options[Number(btn.dataset.opt)];
+          if (chosen.correct) {
+            btns.forEach((b) => (b.disabled = true));
+            btn.classList.add('correct');
+            lamp.classList.add('lit');
+            expBox.innerHTML = `
+              <div class="explanation-box is-correct">
+                <strong>✅ إجابة صحيحة — لماذا؟</strong>
+                ${chosen.reason}
+              </div>
+            `;
+
+            const isLast = idx === total - 1;
+            if (isLast) state.completed[2] = true;
+
+            nextWrap.classList.remove('hidden');
+            nextWrap.innerHTML = `
+              <button id="btn-s2-next" class="btn-primary" style="padding: 12px 30px; font-size: 1.02rem;">
+                ${isLast ? 'انتقلي للمسار الثالث: اقرأ لأعبر 🚀' : 'التالي ←'}
+              </button>
+            `;
+            document.getElementById('btn-s2-next').addEventListener('click', () => {
+              if (isLast) {
+                showTransitionToStation(3);
+              } else {
+                state.qIndex[2]++;
+                renderStation2(container);
+              }
+            });
+          } else {
+            btn.classList.add('wrong');
+            btn.disabled = true;
+            expBox.innerHTML = `
+              <div class="explanation-box is-wrong">
+                <strong>💡 فكّري مرة أخرى:</strong>
+                ${chosen.hint}
+              </div>
+            `;
+          }
+        });
+      });
+    }
+
+    /* ================= المحطة 3: اقرأ لأعبر ================= */
+    function renderStation3(container) {
+      const idx = state.qIndex[3];
+      const total = station3Questions.length;
+      const q = station3Questions[idx];
+
+      if (q.type === 'mcq') {
+        const optsHtml = q.options.map((opt, i) => `
+          <button class="opt-btn" data-opt="${i}">${opt.text}</button>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="station-header">
+            <div>
+              <span class="station-tag">المسار الثالث</span>
+              <h2 class="station-name">اقرأ لأعبر</h2>
+            </div>
+            <div class="station-slogan">مراجعة النص والتحاور حول فكرته بطلاقة وثقة</div>
+          </div>
+
+          ${buildQuestionHeader(idx, total, q.skill)}
+
+          <div class="reading-box">${q.passage}</div>
+
+          <div class="task-box">
+            <div class="task-title">${q.prompt}</div>
+            <div class="options-grid" id="s3-options">${optsHtml}</div>
+            <div id="s3-explanation"></div>
+            <div id="s3-next-wrap" class="next-action-bar hidden"></div>
+          </div>
+        `;
+
+        const expBox = document.getElementById('s3-explanation');
+        const nextWrap = document.getElementById('s3-next-wrap');
+        const btns = container.querySelectorAll('#s3-options .opt-btn');
+
+        btns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const chosen = q.options[Number(btn.dataset.opt)];
+            if (chosen.correct) {
+              btns.forEach((b) => (b.disabled = true));
+              btn.classList.add('correct');
+              state.answers.s3Insight = chosen.text;
+              expBox.innerHTML = `
+                <div class="explanation-box is-correct">
+                  <strong>✅ اختيار موفّق — لماذا؟</strong>
+                  ${chosen.reason}
+                </div>
+              `;
+              nextWrap.classList.remove('hidden');
+              nextWrap.innerHTML = `<button id="btn-s3-next" class="btn-primary" style="padding: 12px 30px; font-size: 1.02rem;">التالي ←</button>`;
+              document.getElementById('btn-s3-next').addEventListener('click', () => {
+                state.qIndex[3]++;
+                renderStation3(container);
+              });
+            } else {
+              btn.classList.add('wrong');
+              btn.disabled = true;
+              expBox.innerHTML = `
+                <div class="explanation-box is-wrong">
+                  <strong>💡 فكّري مرة أخرى:</strong>
+                  ${chosen.hint}
+                </div>
+              `;
+            }
+          });
+        });
+      } else {
+        container.innerHTML = `
+          <div class="station-header">
+            <div>
+              <span class="station-tag">المسار الثالث</span>
+              <h2 class="station-name">اقرأ لأعبر</h2>
+            </div>
+            <div class="station-slogan">مراجعة النص والتحاور حول فكرته بطلاقة وثقة</div>
+          </div>
+
+          ${buildQuestionHeader(idx, total, q.skill)}
+
+          <div class="stage-box">
+            <div class="dialogue-row">
+              <div class="avatar-pill">م</div>
+              <div class="speech-bubble">${q.dialoguePartner}</div>
+            </div>
+            <div id="s3-user-reply-row" class="dialogue-row user-side hidden">
+              <div class="avatar-pill">أنت</div>
+              <div id="s3-user-bubble" class="speech-bubble"></div>
+            </div>
+          </div>
+
+          <div class="task-box">
+            <div class="task-title">${q.prompt}</div>
+            <textarea id="s3-dialogue-input" class="text-input" placeholder="${q.placeholder}"></textarea>
+            <div id="s3-write-error" style="color: var(--error); font-weight: 700; font-size: 0.92rem; margin-bottom: 8px;"></div>
+            <div id="s3-submit-bar" class="next-action-bar">
+              <button id="btn-s3-send-reply" class="btn-primary" style="padding: 11px 26px; font-size: 1rem;">
+                اعرض ردي في مسرح الحوار 💬
+              </button>
+            </div>
+            <div id="s3-explanation"></div>
+            <div id="s3-next-wrap" class="next-action-bar hidden"></div>
+          </div>
+        `;
+
+        const inputEl = document.getElementById('s3-dialogue-input');
+        const errEl = document.getElementById('s3-write-error');
+        const sendBtn = document.getElementById('btn-s3-send-reply');
+        const expBox = document.getElementById('s3-explanation');
+        const nextWrap = document.getElementById('s3-next-wrap');
+
+        sendBtn.addEventListener('click', () => {
+          const reply = inputEl.value.trim();
+          if (reply.length < 8) {
+            errEl.textContent = 'اكتبي ردًا حواريًا واضحًا يعبر عن فكرتكِ بطلاقة.';
+            return;
+          }
+          errEl.textContent = '';
+          inputEl.disabled = true;
+          sendBtn.disabled = true;
+          document.getElementById('s3-submit-bar').classList.add('hidden');
+
+          document.getElementById('s3-user-reply-row').classList.remove('hidden');
+          document.getElementById('s3-user-bubble').textContent = reply;
+          state.answers.s3DialogueReplies.push(reply);
+
+          expBox.innerHTML = `
+            <div class="confidence-banner">
+               <strong>أثر القراءة على الحوار:</strong> رائع. لاحظي كيف أن مراجعتكِ الواعية للنص منحتكِ مادة فكرية وطلاقة في التعبير؛ فالقراءة المستمرة تصنع ثقة الحوار وتجعل رأيكِ مبنيًا على معرفة وحجة لا على انفعال.
+            </div>
+          `;
+
+          const isLast = idx === total - 1;
+          if (isLast) state.completed[3] = true;
+
+          nextWrap.classList.remove('hidden');
+          nextWrap.innerHTML = `
+            <button id="btn-s3-next" class="btn-primary" style="padding: 12px 30px; font-size: 1.02rem;">
+              ${isLast ? 'انتقلي للمسار الرابع: اقرأ لأبني شخصيتي وأؤثر 🚀' : 'التالي ←'}
+            </button>
+          `;
+          document.getElementById('btn-s3-next').addEventListener('click', () => {
+            if (isLast) {
+              showTransitionToStation(4);
+            } else {
+              state.qIndex[3]++;
+              renderStation3(container);
+            }
+          });
+        });
+      }
+    }
+
+    /* ================= المحطة 4: اقرأ لأبني شخصيتي وأؤثر ================= */
+    function renderStation4(container) {
+      const idx = state.qIndex[4];
+      const total = station4Questions.length;
+      const q = station4Questions[idx];
+
+      const leavesHtml = station4Questions.map((item, i) => {
+        const isGrown = i < idx || state.completed[4];
+        return `<span id="s4-leaf-${i}" class="leaf-badge ${isGrown ? 'grown' : ''}">🌿 ${item.leafTitle}</span>`;
+      }).join('');
+
+      const optsHtml = q.options.map((opt, i) => `
+        <button class="opt-btn" data-opt="${i}">${opt.text}</button>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="station-header">
+          <div>
+            <span class="station-tag">المسار الرابع</span>
+            <h2 class="station-name">اقرأ لأبني شخصيتي وأؤثر</h2>
+          </div>
+          <div class="station-slogan">نقرأ المواقف والسير لنترجمها إلى أثر حيّ</div>
+        </div>
+
+        <div class="tree-banner">
+          <div class="tree-visual">
+            <span>📖</span>
+            <span>🌱</span>
+            <span style="font-size: 1rem; font-weight: 800; color: var(--navy);">شجرة السيرة والأثر</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            ${leavesHtml}
+          </div>
+        </div>
+
+        ${buildQuestionHeader(idx, total, q.skill)}
+
+        <div class="reading-box">${q.passage}</div>
+
+        <div class="task-box">
+          <div class="task-title">أولاً: ${q.prompt}</div>
+          <div class="options-grid" id="s4-options">${optsHtml}</div>
+          <div id="s4-explanation"></div>
+
+          <div id="s4-practice-block" class="hidden" style="margin-top: 20px; padding-top: 18px; border-top: 2px dashed #dfd6c1;">
+            <div class="task-title">ثانياً (تطبيقكِ الشخصي): ${q.practicePrompt}</div>
+            <textarea id="s4-free-input" class="text-input" placeholder="ِاكتبي هنا بأسلوبكِ كيف ستطبقين هذا الموقف في حياتك..."></textarea>
+            <div id="s4-practice-error" style="color: var(--error); font-weight: 700; font-size: 0.92rem; margin-bottom: 8px;"></div>
+            <div class="next-action-bar">
+              <button id="btn-s4-submit-practice" class="btn-primary" style="padding: 12px 30px; font-size: 1.02rem;">
+                ${idx === total - 1 ? 'إتمام الرحلة وعرض وسام الإنجاز 🏆' : 'حفظ تطبيقي والانتقال للموقف التالي ←'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const expBox = document.getElementById('s4-explanation');
+      const practiceBlock = document.getElementById('s4-practice-block');
+      const btns = container.querySelectorAll('#s4-options .opt-btn');
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const chosen = q.options[Number(btn.dataset.opt)];
+          if (chosen.correct) {
+            btns.forEach((b) => (b.disabled = true));
+            btn.classList.add('correct');
+            expBox.innerHTML = `
+              <div class="explanation-box is-correct">
+                <strong>✅ استخلاص دقيق — لماذا؟</strong>
+                ${chosen.reason}
+              </div>
+            `;
+            practiceBlock.classList.remove('hidden');
+          } else {
+            btn.classList.add('wrong');
+            btn.disabled = true;
+            expBox.innerHTML = `
+              <div class="explanation-box is-wrong">
+                <strong>💡 فكّري مرة أخرى:</strong>
+                ${chosen.hint}
+              </div>
+            `;
+          }
+        });
+      });
+
+      document.getElementById('btn-s4-submit-practice').addEventListener('click', () => {
+        const val = document.getElementById('s4-free-input').value.trim();
+        const errEl = document.getElementById('s4-practice-error');
+        if (val.length < 6) {
+          errEl.textContent = 'اكتبي جملة واضحة تعبّر عن طريقتكِ في تطبيق هذا الموقف في حياتكِ.';
+          return;
+        }
+        errEl.textContent = '';
+        state.answers.s4Practices[idx] = {
+          title: q.leafTitle,
+          text: val
+        };
+        document.getElementById(`s4-leaf-${idx}`).classList.add('grown');
+
+        const isLast = idx === total - 1;
+        if (isLast) {
+          state.completed[4] = true;
+          updateStepper(4);
+          showCertificate();
+        } else {
+          state.qIndex[4]++;
+          renderStation4(container);
+        }
+      });
+    }
+
+    /* ================= شاشة الإنجاز الختامية وتحميل الوسام كصورة ================= */
+    function showCertificate() {
+      screenStation.classList.add('hidden');
+      screenCert.classList.remove('hidden');
+
+      const practicesList = state.answers.s4Practices
+        .map((p) => `<li><strong>${p.title}:</strong> «${p.text}»</li>`)
+        .join('');
+
+      document.getElementById('cert-details').innerHTML = `
+        <div><strong>✅ المسار الأول (أقرأ لأتمكن):</strong> أتقنتِ الضبط الدقيق، وفهم المفردات الجديدة، والطلاقة، والوقف السليم.</div>
+        <div><strong>✅ المسار الثاني (اقرأ لأفهم وأفكر):</strong> طبّقتِ مهارات الفكرة الرئيسة، والاستنتاج، والمقارنة، والتمييز بين الرأي والحقيقة.</div>
+        <div><strong>✅ المسار الثالث (اقرأ لأعبر):</strong> راجعتِ النص وتحاورتِ حول فكرته بطلاقة وثقة.</div>
+        <div style="margin-top: 8px;"><strong>✅ المسار الرابع (تطبيقاتكِ الشخصية من السير والمواقف):</strong></div>
+        <ul style="padding-right: 20px; margin-top: 4px;">${practicesList}</ul>
+      `;
+    }
+
+    function downloadCertificateImage() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 820;
+      const ctx = canvas.getContext('2d');
+
+      // خلفية البطاقة
+      ctx.fillStyle = '#0e2438';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // الإطار الورقي الداخلي
+      ctx.fillStyle = '#f7f3e8';
+      ctx.fillRect(45, 45, canvas.width - 90, canvas.height - 90);
+
+      // إطار ذهبي مزدوج
+      ctx.strokeStyle = '#e6b85c';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(62, 62, canvas.width - 124, canvas.height - 124);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(74, 74, canvas.width - 148, canvas.height - 148);
+
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+
+      // شريط علوي ذهبي
+      ctx.fillStyle = '#e6b85c';
+      ctx.fillRect(410, 105, 380, 48);
+      ctx.fillStyle = '#091826';
+      ctx.font = 'bold 24px Cairo, sans-serif';
+      ctx.fillText('وسام الارتقاء القرائي', 600, 137);
+
+      // العنوان الرئيسي
+      ctx.fillStyle = '#0e2438';
+      ctx.font = '900 44px Cairo, sans-serif';
+      ctx.fillText('إتمام رحلة «أقرأ لأرتقي»', 600, 215);
+
+      ctx.fillStyle = '#17545c';
+      ctx.font = 'bold 24px Cairo, sans-serif';
+      ctx.fillText('اجتياز المسارات الأربعة التطبيقية بنجاح', 600, 260);
+
+      // المسارات الأربعة
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1a2a3a';
+      ctx.font = 'bold 22px Cairo, sans-serif';
+      const lines = [
+        '✔ المسار الأول: أقرأ لأتمكن (الضبط الدقيق، المفردات، الطلاقة، الوقف السليم)',
+        '✔ المسار الثاني: اقرأ لأفهم وأفكر (الفكرة الرئيسة، الاستنتاج، المقارنة، الرأي والحقيقة)',
+        '✔ المسار الثالث: اقرأ لأعبر (مراجعة النص والتحاور حول فكرته بطلاقة وثقة)',
+        '✔ المسار الرابع: اقرأ لأبني شخصيتي وأؤثر (تطبيق مواقف السيرة في الحياة)'
+      ];
+      let y = 330;
+      lines.forEach((line) => {
+        ctx.fillText(line, 1070, y);
+        y += 48;
+      });
+
+      // التطبيقات الشخصية
+      ctx.fillStyle = '#17545c';
+      ctx.font = 'bold 21px Cairo, sans-serif';
+      ctx.fillText('أبرز التطبيقات العملية المسجّلة:', 1070, 540);
+
+      ctx.fillStyle = '#2d3e4f';
+      ctx.font = '600 19px Cairo, sans-serif';
+      let py = 578;
+      state.answers.s4Practices.forEach((p) => {
+        const shortTxt = p.text.length > 72 ? p.text.slice(0, 72) + '...' : p.text;
+        ctx.fillText(`• ${p.title}: ${shortTxt}`, 1070, py);
+        py += 36;
+      });
+
+      // التوقيع السفلي
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#5a6c7d';
+      ctx.font = 'bold 20px Cairo, sans-serif';
+      ctx.fillText(' إعداد الطالبة: ردينة أسامة الشريف بإشراف المعلمات أ- ليلى الجهني ، أ- خلود الهذلي ، أ- ريم الأحمدي', 600, 725);
+
+      const link = document.createElement('a');
+      link.download = 'وسام-أقرأ-لأرتقي.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    document.getElementById('btn-download-cert').addEventListener('click', downloadCertificateImage);
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      state.currentStation = 1;
+      state.qIndex = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      state.completed = { 1: false, 2: false, 3: false, 4: false };
+      state.answers = { s3Insight: '', s3DialogueReplies: [], s4Practices: [] };
+      clearInterval(state.timerInterval);
+
+      screenCert.classList.add('hidden');
+      screenStation.classList.remove('hidden');
+      renderStation(1);
+    });
+  </script>
+</body>
+</html>
